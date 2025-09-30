@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voegwoorden Leerapp - VMBO Basis</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom scrollbar for better aesthetics, Tailwind doesn't provide this directly */
+        body {
+            scrollbar-width: thin;
+            scrollbar-color: #a7a7a7 #f1f1f1;
+        }
+        body::-webkit-scrollbar {
+            width: 8px;
+        }
+        body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        body::-webkit-scrollbar-thumb {
+            background-color: #a7a7a7;
+            border-radius: 10px;
+            border: 2px solid #f1f1f1;
+        }
+
+        /* Basic styles for flashcard flip effect */
+        .perspective {
+            perspective: 1000px;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard-flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Safari */
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-4 shadow-md">
+        <div class="container mx-auto flex flex-col md:flex-row items-center justify-between">
+            <h1 class="text-3xl font-bold mb-2 md:mb-0">Voegwoorden voor VMBO Basis</h1>
+            <p class="text-lg">Leerapp Nederlands: Voegwoorden</p>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow container mx-auto p-4 md:p-8">
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-white p-3 rounded-lg shadow-sm mb-6 flex flex-wrap justify-center space-x-2 md:space-x-4">
+            <button class="tab-button bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition duration-300 mb-2 md:mb-0" data-target="explanation">Uitleg Voegwoorden</button>
+            <button class="tab-button bg-gray-200 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-300 transition duration-300 mb-2 md:mb-0" data-target="flashcards">Flashcards</button>
+            <button class="tab-button bg-gray-200 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-300 transition duration-300 mb-2 md:mb-0" data-target="exercises">Oefeningen</button>
+        </nav>
+
+        <!-- Explanation Section -->
+        <section id="explanation" class="tab-content bg-white p-6 rounded-lg shadow-md mb-6 active">
+            <h2 class="text-2xl font-semibold mb-4 text-blue-700">Stap-voor-stap uitleg: Wat zijn voegwoorden?</h2>
+            <p class="mb-6 text-gray-700 leading-relaxed">Voegwoorden zijn kleine woordjes die twee zinnen of zinsdelen met elkaar verbinden. Ze vertellen iets over het verband tussen die twee delen. Denk aan woorden zoals 'en', 'maar', 'omdat'. Laten we elk voegwoord apart bekijken!</p>
+
+            <div id="explanation-content" class="space-y-8">
+                <!-- Content for each conjunction will be rendered here by JS -->
+            </div>
+        </section>
+
+        <!-- Flashcards Section -->
+        <section id="flashcards" class="tab-content bg-white p-6 rounded-lg shadow-md mb-6 hidden">
+            <h2 class="text-2xl font-semibold mb-4 text-blue-700">Flashcards: Oefen de betekenis</h2>
+            <p class="mb-6 text-gray-700 leading-relaxed">Klik op de kaart om de uitleg te zien. Gebruik de knoppen om door de kaarten te bladeren.</p>
+
+            <div id="flashcard-container" class="max-w-md mx-auto h-72 perspective">
+                <div class="flashcard-inner bg-blue-100 border border-blue-200">
+                    <div class="flashcard-front bg-blue-100 text-blue-800 text-3xl font-bold">
+                        <!-- Voegwoord here -->
+                    </div>
+                    <div class="flashcard-back bg-blue-50 text-gray-700 text-base p-4">
+                        <p class="text-lg font-semibold mb-2">Betekenis:</p>
+                        <p id="flashcard-meaning" class="mb-4 text-center"></p>
+                        <p class="text-lg font-semibold mb-2">Voorbeeld:</p>
+                        <p id="flashcard-example" class="mb-2 italic text-center"></p>
+                        <button onclick="speakText(document.getElementById('flashcard-example').textContent, 'nl-NL')" class="mt-2 bg-blue-500 text-white px-4 py-2 rounded-full text-sm hover:bg-blue-600 transition duration-300 flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 10l-1.414-1.414a5.001 5.001 0 00-7.072 0 1 1 0 01-1.414-1.414 7.001 7.001 0 019.9 0l-1.414 1.414z" clip-rule="evenodd" />
+                            </svg>
+                            Lees Voorbeeld
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center mt-6 space-x-4">
+                <button id="prev-flashcard" class="bg-gray-300 text-gray-800 px-6 py-2 rounded-md hover:bg-gray-400 transition duration-300">&larr; Vorige</button>
+                <button id="flip-flashcard" class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-600 transition duration-300">Draai om</button>
+                <button id="next-flashcard" class="bg-gray-300 text-gray-800 px-6 py-2 rounded-md hover:bg-gray-400 transition duration-300">Volgende &rarr;</button>
+            </div>
+        </section>
+
+        <!-- Exercises Section -->
+        <section id="exercises" class="tab-content bg-white p-6 rounded-lg shadow-md mb-6 hidden">
+            <h2 class="text-2xl font-semibold mb-4 text-blue-700">Oefeningen: Test je kennis</h2>
+            <p class="mb-6 text-gray-700 leading-relaxed">Er zijn 24 opdrachten. Vul de juiste antwoorden in en ontvang directe feedback.</p>
+
+            <div id="exercise-container" class="max-w-2xl mx-auto bg-gray-50 p-6 rounded-lg shadow-inner">
+                <div class="text-lg font-bold mb-4 text-gray-800" id="exercise-question-counter">Opgave 1/24</div>
+                <div id="exercise-content">
+                    <!-- Exercise specific content will be loaded here -->
+                </div>
+                <div id="feedback-container" class="mt-4 p-3 rounded-md text-sm">
+                    <!-- Feedback from quiz or AI will appear here -->
+                </div>
+                <div class="flex justify-between mt-6">
+                    <button id="check-exercise" class="bg-green-500 text-white px-6 py-2 rounded-md hover:bg-green-600 transition duration-300">Controleer</button>
+                    <button id="next-exercise" class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-600 transition duration-300 hidden">Volgende &rarr;</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TTS Audio Player and Error Container -->
+        <audio id="audio-player" class="hidden"></audio>
+        <div id="tts-error" class="text-red-600 text-center mt-4 text-sm"></div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white p-4 text-center text-sm mt-auto">
+        &copy; 2023 Voegwoorden Leerapp. Ontwikkeld voor VMBO Basis Nederlands.
+    </footer>
+
+    <script>
+        // --- START: VEILIGE API COMMUNICATIE BLOK ---
+        const googleScriptUrl = 'https://script.google.com/macros/s/AKfycbxqxNO3jKQQdip5kvwMZbvzXXF0Iugk7fg49Bwnb1a389uWOnDZsOofok73c4PAzZDx/exec';
+
+        async function fetchFromBackend(type, payload) {
+            const response = await fetch(googleScriptUrl, {
+                method: 'POST',
+                body: JSON.stringify({ type, payload }),
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            });
+            const responseText = await response.text();
+            if (!response.ok) {
+                try {
+                    const errorJson = JSON.parse(responseText);
+                    throw new Error(errorJson.error.message || `HTTP error! status: ${response.status}`);
+                } catch (e) {
+                    throw new Error(responseText || `HTTP error! status: ${response.status}`);
+                }
+            }
+            return JSON.parse(responseText);
+        }
+        // --- EINDE: VEILIGE API COMMUNICATIE BLOK ---
+
+        // --- START TTS HELPER FUNCTIES (CRUCIAAL!) ---
+        // Deze functies converteren de ruwe audio van de AI naar een afspeelbaar WAV-bestand.
+        function base64ToArrayBuffer(base64) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcmData, sampleRate) {
+            const pcm16 = new Int16Array(pcmData);
+            const numChannels = 1, bitsPerSample = 16;
+            const blockAlign = numChannels * bitsPerSample / 8;
+            const byteRate = sampleRate * blockAlign;
+            const dataSize = pcm16.length * blockAlign;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+            view.setUint32(0, 1380533830, false); // "RIFF"
+            view.setUint32(4, 36 + dataSize, true);
+            view.setUint32(8, 1463899717, false); // "WAVE"
+            view.setUint32(12, 1718449184, false); // "fmt "
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitsPerSample, true);
+            view.setUint32(36, 1684108385, false); // "data"
+            view.setUint32(40, dataSize, true);
+            for (let i = 0; i < pcm16.length; i++) {
+                view.setInt16(44 + i * 2, pcm16[i], true);
+            }
+            return new Blob([view], { type: 'audio/wav' });
+        }
+        // --- EINDE TTS HELPER FUNCTIES ---
+
+        // Functie die wordt aangeroepen om tekst uit te spreken.
+        // Zorg dat er een <audio id="audio-player"></audio> en <div id="tts-error"></div> in je HTML staan.
+        async function speakText(textToSpeak, language = 'en-US') { // Changed default to nl-NL in calls
+            const audioPlayer = document.getElementById('audio-player');
+            const errorContainer = document.getElementById('tts-error');
+            errorContainer.textContent = '';
+            // Update the language in the prompt for better AI understanding of desired voice
+            const promptLanguage = language === 'nl-NL' ? 'Dutch' : 'English'; 
+            const payload = {
+                model: "gemini-2.5-flash-preview-tts",
+                contents: [{ parts: [{ text: `Speak this text in a standard ${promptLanguage} voice: "${textToSpeak}"` }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } // "Puck" is default from instructions, AI usually adapts to prompt language
+                }
+            };
+
+            try {
+                const result = await fetchFromBackend('tts', payload);
+                if (result.error) throw new Error(`Error from AI service: ${result.error.message || JSON.stringify(result.error)}`);
+                
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                    if (!sampleRateMatch) throw new Error("Sample rate niet gevonden in mimeType: " + mimeType);
+                    
+                    const sampleRate = parseInt(sampleRateMatch[1], 10);
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const wavBlob = pcmToWav(pcmData, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    
+                    audioPlayer.src = audioUrl;
+                    await audioPlayer.play();
+                } else {
+                    throw new Error("Geen geldige audiogegevens ontvangen van de AI.");
+                }
+            } catch (error) {
+                console.error('Fout bij TTS:', error);
+                errorContainer.textContent = `Fout bij Audio: ${error.message}`;
+            }
+        }
+
+        // Functie voor AI feedback op open vragen
+        async function checkAnswer(userInput, contextConjunction) {
+            const feedbackContainer = document.getElementById('feedback-container');
+            feedbackContainer.innerHTML = '<p class="text-gray-500">Bezig met controleren...</p>';
+            // Enhanced prompt for better AI context
+            const prompt = `De leerling moet een zin maken of een antwoord geven over het voegwoord '${contextConjunction}'. Analyseer het antwoord van de leerling: "${userInput}". Evalueer of het antwoord correct is en past bij de functie van het voegwoord '${contextConjunction}'. Jouw antwoord MOET UITSLUITEND een JSON-object zijn, zonder extra tekst of opmaak. De structuur moet zijn: { "isCorrect": boolean, "feedback": "string" }.`;
+            const payload = { contents: [{ parts: [{ text: prompt }] }] };
+            
+            try {
+                const result = await fetchFromBackend('text', payload);
+                if (result.error) throw new Error(result.error.message);
+
+                const rawText = result.candidates[0].content.parts[0].text;
+                let feedback;
+
+                const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+                if (!jsonMatch) {
+                    throw new Error("De AI gaf geen geldig JSON-antwoord. Respons was: " + rawText);
+                }
+                
+                try {
+                    feedback = JSON.parse(jsonMatch[0]);
+                } catch (parseError) {
+                    console.error("JSON Parse Fout:", parseError);
+                    console.error("Originele AI-tekst:", rawText);
+                    throw new Error("Kon het antwoord van de AI niet verwerken. De structuur was incorrect.");
+                }
+
+                if (typeof feedback.isCorrect !== 'boolean' || typeof feedback.feedback !== 'string') {
+                    throw new Error("Het JSON-antwoord van de AI heeft niet de verwachte structuur ({isCorrect, feedback}).");
+                }
+
+                feedbackContainer.innerHTML = `<p class="${feedback.isCorrect ? 'text-green-600' : 'text-orange-600'} font-semibold">${feedback.feedback}</p>`;
+                return feedback.isCorrect; // Return boolean for general logic flow
+            } catch (error) {
+                console.error('Fout bij ophalen feedback:', error);
+                feedbackContainer.innerHTML = `<p class="text-red-600 font-bold"><strong>Fout:</strong> ${error.message}</p>`;
+                return false;
+            }
+        }
+
+
+        // --- APP LOGIC ---
+
+        const voegwoorden = [
+            {
+                name: "dus",
+                meaning: "Geeft een gevolg aan. Wat gebeurt er als reactie op iets anders?",
+                example: "Het regende heel hard, dus ik pakte mijn paraplu."
+            },
+            {
+                name: "terwijl",
+                meaning: "Geeft gelijktijdigheid aan (twee dingen gebeuren tegelijk) of een tegenstelling.",
+                example: "Zij las een boek, terwijl hij het avondeten kookte."
+            },
+            {
+                name: "maar",
+                meaning: "Geeft een tegenstelling aan. Er is een verschil of iets is anders dan verwacht.",
+                example: "Het weer was koud, maar de zon scheen wel."
+            },
+            {
+                name: "want",
+                meaning: "Geeft een reden of verklaring aan voor wat er eerder werd gezegd.",
+                example: "Hij is blij, want hij heeft een cadeau gekregen."
+            },
+            {
+                name: "en",
+                meaning: "Voegt dingen, personen of acties samen; een opsomming (zonder komma).",
+                example: "Ik houd van appels en peren."
+            },
+            {
+                name: "omdat",
+                meaning: "Geeft een reden of oorzaak aan. Het staat meestal aan het begin van een bijzin.",
+                example: "Ze was verdrietig, omdat haar hond was weggelopen."
+            },
+            {
+                name: "of",
+                meaning: "Geeft een keuze of alternatief aan tussen twee of meer mogelijkheden.",
+                example: "Wil je koffie of thee?"
+            },
+            {
+                name: "als",
+                meaning: "Geeft een voorwaarde, een vergelijking of een tijd aan (wanneer).",
+                example: "Als het regent, blijven we binnen."
+            }
+        ];
+
+        // 24 opgaven: 3 per voegwoord, gemengd.
+        const exercises = [
+            // DUS (consequence)
+            { id: 1, type: 'mc', conjunction: 'dus', question: "Kies het juiste voegwoord: Ik was moe, _____ ging ik vroeg naar bed.", options: ["want", "dus", "maar"], correctAnswer: "dus" },
+            { id: 2, type: 'open', conjunction: 'dus', question: "Maak een zin met 'dus' waarin je een logisch gevolg beschrijft. Bijvoorbeeld: 'Ik had honger, dus...'"},
+            { id: 3, type: 'mc', conjunction: 'dus', question: "Welke zin gebruikt 'dus' correct? A) Ik ben ziek, dus ik ga sporten. B) Ik ben moe, dus ik ga slapen.", options: ["A", "B"], correctAnswer: "B"},
+
+            // TERWIJL (simultaneity, contrast)
+            { id: 4, type: 'mc', conjunction: 'terwijl', question: "Kies het juiste voegwoord: Zij las een boek, _____ hij tv keek.", options: ["omdat", "terwijl", "en"], correctAnswer: "terwijl" },
+            { id: 5, type: 'open', conjunction: 'terwijl', question: "Beschrijf een situatie waarin twee dingen tegelijk gebeuren, gebruik 'terwijl'. Bijvoorbeeld: 'Ik luisterde naar muziek, terwijl...'" },
+            { id: 6, type: 'mc', conjunction: 'terwijl', question: "In welke zin geeft 'terwijl' een tegenstelling aan? A) Hij rende, terwijl hij lachte. B) Jan houdt van voetbal, terwijl Piet van zwemmen houdt.", options: ["A", "B"], correctAnswer: "B"},
+            
+            // MAAR (contrast)
+            { id: 7, type: 'mc', conjunction: 'maar', question: "Kies het juiste voegwoord: Het weer was koud, _____ de zon scheen fel.", options: ["en", "maar", "want"], correctAnswer: "maar" },
+            { id: 8, type: 'open', conjunction: 'maar', question: "Geef een voorbeeld van een zin waarin je een tegenstelling aangeeft met 'maar'. Bijvoorbeeld: 'Ik wilde naar buiten, maar...'" },
+            { id: 9, type: 'mc', conjunction: 'maar', question: "Wat is de functie van 'maar'? A) Een reden aangeven. B) Een tegenstelling aangeven. C) Een opsomming geven.", options: ["A", "B", "C"], correctAnswer: "B"},
+
+            // WANT (reason)
+            { id: 10, type: 'mc', conjunction: 'want', question: "Kies het juiste voegwoord: Ik ging naar huis, _____ ik was moe.", options: ["dus", "omdat", "want"], correctAnswer: "want" },
+            { id: 11, type: 'open', conjunction: 'want', question: "Verzin een reden voor iets en gebruik het voegwoord 'want'. Bijvoorbeeld: 'Ik eet veel, want...'" },
+            { id: 12, type: 'mc', conjunction: 'want', question: "Welke zin gebruikt 'want' om een reden te geven? A) Het is koud, want het heeft gesneeuwd. B) Ik wil koffie, want thee.", options: ["A", "B"], correctAnswer: "A"},
+
+            // EN (addition)
+            { id: 13, type: 'mc', conjunction: 'en', question: "Kies het juiste voegwoord: Ik eet brood _____ kaas.", options: ["of", "en", "maar"], correctAnswer: "en" },
+            { id: 14, type: 'open', conjunction: 'en', question: "Maak een zin waarin je twee dingen of acties samenvoegt met 'en'. Bijvoorbeeld: 'Mijn broer en ik...'" },
+            { id: 15, type: 'mc', conjunction: 'en', question: "Wat betekent het voegwoord 'en'? A) Een keuze. B) Een toevoeging. C) Een gevolg.", options: ["A", "B", "C"], correctAnswer: "B"},
+
+            // OMDAT (reason, cause)
+            { id: 16, type: 'mc', conjunction: 'omdat', question: "Kies het juiste voegwoord: Ze lachte, _____ ze een grappige film keek.", options: ["maar", "dus", "omdat"], correctAnswer: "omdat" },
+            { id: 17, type: 'open', conjunction: 'omdat', question: "Geef een reden voor een actie of gevoel, beginnend met 'omdat'. Bijvoorbeeld: 'Ik ben blij, omdat...'" },
+            { id: 18, type: 'mc', conjunction: 'omdat', question: "Wat is het belangrijkste verschil tussen 'want' en 'omdat' in een zin? A) 'Want' geeft een reden, 'omdat' een tijd. B) 'Omdat' staat aan het begin van een bijzin en 'want' niet. C) Er is geen verschil.", options: ["A", "B", "C"], correctAnswer: "B"},
+
+            // OF (choice)
+            { id: 19, type: 'mc', conjunction: 'of', question: "Kies het juiste voegwoord: Gaan we zwemmen _____ voetballen?", options: ["en", "of", "maar"], correctAnswer: "of" },
+            { id: 20, type: 'open', conjunction: 'of', question: "Maak een zin waarin je twee keuzes aanbiedt met 'of'. Bijvoorbeeld: 'Wil je patat of...'" },
+            { id: 21, type: 'mc', conjunction: 'of', question: "Welke zin gebruikt 'of' correct? A) Ik ga slapen of ik ben moe. B) Wil je water of sap drinken?", options: ["A", "B"], correctAnswer: "B"},
+
+            // ALS (condition, time, comparison)
+            { id: 22, type: 'mc', conjunction: 'als', question: "Kies het juiste voegwoord: _____ de zon schijnt, gaan we naar buiten.", options: ["Omdat", "Als", "Want"], correctAnswer: "Als" },
+            { id: 23, type: 'open', conjunction: 'als', question: "Maak een zin met 'als' die een voorwaarde beschrijft. Bijvoorbeeld: 'Als ik mijn huiswerk af heb, ...'" },
+            { id: 24, type: 'mc', conjunction: 'als', question: "Wat drukt het voegwoord 'als' uit in de zin 'Als je goed oplet, leer je veel'? A) Een vergelijking. B) Een tijd. C) Een voorwaarde.", options: ["A", "B", "C"], correctAnswer: "C"},
+        ].sort(() => Math.random() - 0.5); // Shuffle exercises once
+
+
+        let currentFlashcardIndex = 0;
+        let currentExerciseIndex = 0;
+        let activeSection = 'explanation';
+
+        // --- DOM Elements ---
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Explanation Section
+        const explanationContentDiv = document.getElementById('explanation-content');
+
+        // Flashcard Section
+        const flashcardContainer = document.getElementById('flashcard-container');
+        const flashcardFront = flashcardContainer.querySelector('.flashcard-front');
+        const flashcardBack = flashcardContainer.querySelector('.flashcard-back');
+        const flashcardMeaning = document.getElementById('flashcard-meaning');
+        const flashcardExample = document.getElementById('flashcard-example');
+        const flipFlashcardBtn = document.getElementById('flip-flashcard');
+        const prevFlashcardBtn = document.getElementById('prev-flashcard');
+        const nextFlashcardBtn = document.getElementById('next-flashcard');
+
+        // Exercise Section
+        const exerciseQuestionCounter = document.getElementById('exercise-question-counter');
+        const exerciseContentDiv = document.getElementById('exercise-content');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const checkExerciseBtn = document.getElementById('check-exercise');
+        const nextExerciseBtn = document.getElementById('next-exercise');
+
+        // --- Functions ---
+
+        function showSection(targetId) {
+            tabContents.forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(targetId).classList.remove('hidden');
+
+            tabButtons.forEach(button => {
+                if (button.dataset.target === targetId) {
+                    button.classList.remove('bg-gray-200', 'text-gray-700');
+                    button.classList.add('bg-blue-500', 'text-white');
+                } else {
+                    button.classList.add('bg-gray-200', 'text-gray-700');
+                    button.classList.remove('bg-blue-500', 'text-white');
+                }
+            });
+            activeSection = targetId;
+
+            if (targetId === 'flashcards') {
+                renderFlashcard(currentFlashcardIndex);
+            } else if (targetId === 'exercises') {
+                renderExercise(currentExerciseIndex);
+            }
+        }
+
+        function renderExplanation() {
+            explanationContentDiv.innerHTML = '';
+            voegwoorden.forEach(vw => {
+                const div = document.createElement('div');
+                div.className = 'bg-blue-50 p-5 rounded-lg border border-blue-200';
+                div.innerHTML = `
+                    <h3 class="text-xl font-bold mb-2 text-blue-700">${vw.name.toUpperCase()}</h3>
+                    <p class="mb-2 text-gray-700"><strong>Betekenis:</strong> ${vw.meaning}</p>
+                    <p class="mb-3 italic text-gray-600"><strong>Voorbeeld:</strong> <span id="example-${vw.name}">${vw.example}</span></p>
+                    <button onclick="speakText(document.getElementById('example-${vw.name}').textContent, 'nl-NL')" class="bg-blue-500 text-white px-4 py-2 rounded-full text-sm hover:bg-blue-600 transition duration-300 flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 10l-1.414-1.414a5.001 5.001 0 00-7.072 0 1 1 0 01-1.414-1.414 7.001 7.001 0 019.9 0l-1.414 1.414z" clip-rule="evenodd" />
+                        </svg>
+                        Lees Voorbeeld
+                    </button>
+                `;
+                explanationContentDiv.appendChild(div);
+            });
+        }
+
+        function renderFlashcard(index) {
+            const vw = voegwoorden[index];
+            flashcardFront.textContent = vw.name.toUpperCase();
+            flashcardMeaning.textContent = vw.meaning;
+            flashcardExample.textContent = vw.example;
+            flashcardContainer.classList.remove('flashcard-flipped'); // Ensure it's showing front
+            
+            // Enable/disable navigation buttons
+            prevFlashcardBtn.disabled = index === 0;
+            nextFlashcardBtn.disabled = index === voegwoorden.length - 1;
+
+            prevFlashcardBtn.classList.toggle('opacity-50', index === 0);
+            prevFlashcardBtn.classList.toggle('cursor-not-allowed', index === 0);
+            nextFlashcardBtn.classList.toggle('opacity-50', index === voegwoorden.length - 1);
+            nextFlashcardBtn.classList.toggle('cursor-not-allowed', index === voegwoorden.length - 1);
+        }
+
+        function toggleFlashcardFlip() {
+            flashcardContainer.classList.toggle('flashcard-flipped');
+        }
+
+        async function renderExercise(index) {
+            feedbackContainer.innerHTML = '';
+            nextExerciseBtn.classList.add('hidden');
+            checkExerciseBtn.classList.remove('hidden');
+
+            if (index >= exercises.length) {
+                exerciseContentDiv.innerHTML = '<p class="text-lg font-semibold text-green-700">Gefeliciteerd! Je hebt alle 24 opgaven gemaakt!</p>';
+                exerciseQuestionCounter.textContent = `Einde van de oefeningen`;
+                checkExerciseBtn.classList.add('hidden');
+                return;
+            }
+
+            const exercise = exercises[index];
+            exerciseQuestionCounter.textContent = `Opgave ${index + 1}/${exercises.length}`;
+            let contentHtml = `<p class="text-xl font-semibold mb-4 text-gray-800">${exercise.question}</p>`;
+
+            if (exercise.type === 'mc') {
+                contentHtml += `<div class="space-y-2">`;
+                exercise.options.forEach((option, i) => {
+                    contentHtml += `
+                        <label class="flex items-center p-3 border border-gray-300 rounded-md cursor-pointer hover:bg-gray-100 transition-colors">
+                            <input type="radio" name="mc-option" value="${option}" class="form-radio h-5 w-5 text-blue-600">
+                            <span class="ml-3 text-lg text-gray-700">${option}</span>
+                        </label>
+                    `;
+                });
+                contentHtml += `</div>`;
+            } else if (exercise.type === 'open') {
+                contentHtml += `
+                    <textarea id="open-answer" class="w-full p-3 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 h-32 resize-y text-gray-700" placeholder="Typ hier je antwoord..."></textarea>
+                `;
+            }
+            exerciseContentDiv.innerHTML = contentHtml;
+        }
+
+        async function handleCheckExercise() {
+            const exercise = exercises[currentExerciseIndex];
+            let isCorrect = false;
+            let feedbackMessage = '';
+
+            if (exercise.type === 'mc') {
+                const selectedOption = document.querySelector('input[name="mc-option"]:checked');
+                if (!selectedOption) {
+                    feedbackContainer.innerHTML = '<p class="text-red-600 font-semibold">Kies een antwoord!</p>';
+                    return;
+                }
+                isCorrect = selectedOption.value === exercise.correctAnswer;
+                if (isCorrect) {
+                    feedbackMessage = `Helemaal goed! '${exercise.correctAnswer}' is het juiste antwoord.`;
+                    feedbackContainer.innerHTML = `<p class="text-green-600 font-semibold">${feedbackMessage}</p>`;
+                } else {
+                    feedbackMessage = `Helaas, dat is niet het juiste antwoord. Het juiste antwoord was '${exercise.correctAnswer}'.`;
+                    feedbackContainer.innerHTML = `<p class="text-orange-600 font-semibold">${feedbackMessage}</p>`;
+                }
+            } else if (exercise.type === 'open') {
+                const userInput = document.getElementById('open-answer').value.trim();
+                if (!userInput) {
+                    feedbackContainer.innerHTML = '<p class="text-red-600 font-semibold">Vul alsjeblieft een antwoord in!</p>';
+                    return;
+                }
+                isCorrect = await checkAnswer(userInput, exercise.conjunction);
+            }
+
+            if (isCorrect !== undefined) { // Only show next button if feedback was processed (either MC or AI)
+                checkExerciseBtn.classList.add('hidden');
+                nextExerciseBtn.classList.remove('hidden');
+            }
+        }
+
+        function handleNextExercise() {
+            currentExerciseIndex++;
+            renderExercise(currentExerciseIndex);
+        }
+
+        // --- Event Listeners ---
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => showSection(button.dataset.target));
+        });
+
+        // Flashcard Listeners
+        flipFlashcardBtn.addEventListener('click', toggleFlashcardFlip);
+        flashcardContainer.addEventListener('click', (event) => {
+            // Only flip if clicking on the card itself, not the speak button
+            if (!event.target.closest('button')) {
+                toggleFlashcardFlip();
+            }
+        });
+        prevFlashcardBtn.addEventListener('click', () => {
+            if (currentFlashcardIndex > 0) {
+                currentFlashcardIndex--;
+                renderFlashcard(currentFlashcardIndex);
+            }
+        });
+        nextFlashcardBtn.addEventListener('click', () => {
+            if (currentFlashcardIndex < voegwoorden.length - 1) {
+                currentFlashcardIndex++;
+                renderFlashcard(currentFlashcardIndex);
+            }
+        });
+
+        // Exercise Listeners
+        checkExerciseBtn.addEventListener('click', handleCheckExercise);
+        nextExerciseBtn.addEventListener('click', handleNextExercise);
+
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderExplanation(); // Render explanation content on page load
+            showSection('explanation'); // Show explanation section initially
+        });
+
+    </script>
+</body>
+</html>
+
